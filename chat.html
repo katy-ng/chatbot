@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html> 
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>chatbot</title>
+        <style>
+            body{
+                font-family:Arial;
+                margin:0px;
+            }
+            .app-container{
+                display:flex;
+                flex-direction:column;
+                max-width:600px;
+                margin-left:auto;
+                margin-right:auto;
+                height:100vh;
+            }
+            .input-container{
+                display:flex;
+                margin:2rem 0rem;
+                margin-bottom:5rem;
+            }
+            .chat-container{
+                flex-grow:1;
+                margin-top:3rem;
+                overflow-y:scroll;
+                scrollbar-width: none;
+            }
+            .text-box{
+                flex-grow:1;
+                padding:0.7rem 1rem;
+                border-radius:0.5rem;
+                cursor:text;
+                font-size:1rem;
+            }
+            .send-button{
+                background-color:orange;
+                color:white;
+                padding:0.8rem 1rem;
+                border:none;
+                border-radius:0.5rem;
+                margin-left:1rem;
+                cursor:pointer;
+                font-size:1rem;
+            }
+            .message-text{
+                display:flex;
+                background-color:lightgray;
+                padding:0.6rem;
+                border-radius:0.5rem;
+                margin:0.9rem 0.5rem;
+                font-size:0.9rem;
+                max-width:20rem;
+            }
+            .user-message{
+                display:flex;
+                justify-content:end;
+                align-items:center;
+                margin:1.5rem 0rem;
+            }
+            .bot-message{
+                display:flex;
+                align-items:center;
+            }
+            .pfp{
+                width:50px;
+            }
+        </style>
+    </head>
+
+    <body>
+        <script src="https://unpkg.com/supersimpledev/react.js"></script>
+        <script src="https://unpkg.com/supersimpledev/react-dom.js"></script> 
+        <script src="https://unpkg.com/supersimpledev/chatbot.js"></script>
+
+        <div class="react-jsx-container"></div>
+        <script src="https://unpkg.com/supersimpledev/babel.js"></script>
+        <script type="text/babel">
+            function ChatInput({messages,setMessages}){
+                //when you write a function, write everything in normal JS (since it's in {})
+                //however, if you want to create a component in the function, you must write the return statement in
+                const [input,setInput] = React.useState(''); //React.useState always returns an array with two values (current values, updater function)
+                function saveInput(event){
+                    setInput(event.target.value);  
+                }
+
+                function sendMessage(){
+                    //always copy data and then modify the copy, never directly modify anything -> makes React more efficient
+                    const newMessages = [
+                        ...messages, //... is the spread operator, copies an array
+                        {
+                            text:input,
+                            sender:'user',
+                            id:crypto.randomUUID()
+                        }
+                    ];
+                    setMessages(newMessages); //must store newly updated array with user message in var and make 2nd change happen to this new array, since state doesn't update data/HTML until end of function
+                    const response = Chatbot.getResponse(input);
+                    setMessages([
+                        ...newMessages, //... is the spread operator, copies an array
+                        {
+                            text:response,
+                            sender:'bot',
+                            id:crypto.randomUUID()
+                        }
+                    ]);
+
+                    setInput(''); //since input element has the value prop, it will set value = input (aka clears the box) after message is sent (controlled input)
+                }
+                
+                return(
+                    <div className="input-container">
+                        <input 
+                            className="text-box"
+                            placeholder="Send a message" 
+                            size="30" 
+                            onChange={saveInput}
+                            value={input}
+                        />
+                        <button className="send-button" onClick={sendMessage}>Send</button>
+                    </div>
+                )
+            };
+            function ChatMessage({text,sender}){
+                return(
+                    <div className={sender==='user' ? 'user-message' : 'bot-message'}>
+                        {sender === 'bot' && <img src="assets/bot.jpg" className="pfp"/>}
+                        <p className="message-text">
+                            {text}
+                        </p>
+                        {sender === 'user' && <img src="assets/anon-icon.jpg" className="pfp"/>}
+                    </div>
+                )
+            };
+            function Messages({messages}){
+                const messagesRef = React.useRef(null);
+
+                React.useEffect(()=>{
+                    const chatContainerElem = messagesRef.current;
+                    if(chatContainerElem){
+                        chatContainerElem.scrollTop = chatContainerElem.scrollHeight;
+                    }
+                }, [messages]);
+
+                //map changes every value of array to a new value, according to a function
+                //here, you wan to convert each object in messages to be a ChatMessage component
+                return(
+                    <div className="chat-container" ref={messagesRef}>
+                        {messages.map((message)=>{
+                            return(
+                                <ChatMessage 
+                                    text={message.text}
+                                    sender={message.sender}
+                                    key={message.id} //every piece of data needs its own key/id
+                                />
+                            );
+                        })}
+                    </div>
+                );
+            }
+
+            function App(){
+                //create messages, an array of objects that contain data for each message's text and sender
+                const messagesArray = React.useState([{ //allows you to use functions (like [0] and [1] that modify the HTML when the array changes)
+                    text:'Ask me anything!',
+                    sender:'bot',
+                    id:'id1'
+                }]);
+                const messages = messagesArray[0]; //current data
+                //when called, replaces original messages array with new, updated array (MUST be called "set" + array name)
+                //must use this specific function and React.useState bc else, HTML will not update
+                const setMessages = messagesArray[1]; //updater function
+                //these two lines can be combined -> const [messages,setMessages] = messagesArray; -> Array Destructuring (1st var gets array's 1st val, 2nd var gets 2nd val)
+                //can further shortcut by destructuring array when making it -> const [messages,setMessages]=react.useState...
+
+                return(
+                    <div className="app-container">
+                        <Messages messages={messages}/>
+                        <ChatInput messages={messages} setMessages={setMessages}/>
+                    </div>
+                );
+            }
+            const reactContainer = document.querySelector('.react-jsx-container');
+            ReactDOM.createRoot(reactContainer).render(<App />);
+        </script>
+    </body>
+</html>
