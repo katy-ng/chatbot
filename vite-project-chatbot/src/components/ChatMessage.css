@@ -1,0 +1,24 @@
+/*CSS specifically pertaining to ChatMessages*/
+
+.message-text{
+    display:flex;
+    background-color:lightgray;
+    padding:0.6rem;
+    border-radius:0.5rem;
+    margin:0.9rem 0.5rem;
+    font-size:0.9rem;
+    max-width:20rem;
+}
+.user-message{
+    display:flex;
+    justify-content:end;
+    align-items:center;
+    margin:1.5rem 0rem;
+}
+.bot-message{
+    display:flex;
+    align-items:center;
+}
+.pfp{
+    width:50px;
+}

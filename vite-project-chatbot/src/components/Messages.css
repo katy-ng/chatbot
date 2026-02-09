@@ -1,0 +1,8 @@
+/*CSS specifically pertaining to Messages*/
+
+.chat-container{
+    flex-grow:1;
+    margin-top:3rem;
+    overflow-y:scroll;
+    scrollbar-width: none;
+}
